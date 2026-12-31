@@ -51,6 +51,13 @@ import jakarta.servlet.DispatcherType;
                             .requestMatchers(HttpMethod.POST, "/api/users").permitAll()
                             .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
                             .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
+                            .requestMatchers("/api/admin/**").hasRole("ADMIN")
+                            .requestMatchers(HttpMethod.GET, "/api/users/*").hasRole("ADMIN")
+                            .requestMatchers(HttpMethod.PUT, "/api/users/**").hasRole("ADMIN")
+                            .requestMatchers(HttpMethod.DELETE, "/api/users/**").hasRole("ADMIN")
+                            .requestMatchers("/api/organizer/**").hasAnyRole("ORGANIZER", "ADMIN")
+                            .requestMatchers("/api/customer/**").hasAnyRole("CUSTOMER", "ADMIN")
+                            .requestMatchers(HttpMethod.GET, "/api/users").hasRole("ADMIN")
                             .anyRequest().authenticated()
                     );
 
