@@ -8,6 +8,7 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.http.HttpMethod;
 
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
@@ -60,6 +61,8 @@ import jakarta.servlet.DispatcherType;
                             .requestMatchers("/api/organizer/**").hasAnyRole("ORGANIZER", "ADMIN")
                             .requestMatchers("/api/customer/**").hasAnyRole("CUSTOMER", "ADMIN")
                             .requestMatchers(HttpMethod.GET, "/api/users").hasRole("ADMIN")
+                            .requestMatchers(HttpMethod.POST, "/api/events").hasAnyRole("ORGANIZER", "ADMIN")
+                            .requestMatchers(HttpMethod.GET, "/api/events/my-events").hasAnyRole("ORGANIZER", "ADMIN")
                             .anyRequest().authenticated()
                     );
 
