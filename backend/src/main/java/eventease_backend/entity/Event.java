@@ -17,6 +17,7 @@ import java.time.LocalTime;
     @Setter
     public class Event {
 
+
         @Id
         @GeneratedValue(strategy = GenerationType.IDENTITY)
         @Column(name = "event_id")
@@ -54,6 +55,12 @@ import java.time.LocalTime;
 
         @Column(nullable = false, length = 20)
         private String status = "DRAFT";
+        @Column(name = "booking_mode", nullable = false, length = 20)
+        private String bookingMode = "QUANTITY";
+
+        @ManyToOne(fetch = FetchType.LAZY)
+        @JoinColumn(name = "category_id", nullable = false)
+        private EventCategory category;
 
         @ManyToOne(fetch = FetchType.LAZY)
         @JoinColumn(name = "organizer_id", nullable = false)

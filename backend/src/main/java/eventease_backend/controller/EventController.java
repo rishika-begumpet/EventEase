@@ -48,6 +48,26 @@ public class EventController {
         return ResponseEntity.ok(events);
     }
 
+    @GetMapping("/published")
+    public ResponseEntity<List<EventResponse>> getPublishedEvents() {
+
+        List<EventResponse> events = eventService.getPublishedEvents()
+                .stream()
+                .map(this::convertToResponse)
+                .toList();
+
+        return ResponseEntity.ok(events);
+    }
+    @PostMapping("/{eventId}/publish")
+    public ResponseEntity<EventResponse> publishEvent(
+            @PathVariable Long eventId,
+            Principal principal) {
+
+        Event publishedEvent = eventService.publishEvent(
+                eventId, principal.getName());
+
+        return ResponseEntity.ok(convertToResponse(publishedEvent));
+    }
     private EventResponse convertToResponse(Event event) {
 
         EventResponse response = new EventResponse();
@@ -64,9 +84,12 @@ public class EventController {
         response.setAvailableSeats(event.getAvailableSeats());
         response.setTicketPrice(event.getTicketPrice());
         response.setStatus(event.getStatus());
+        response.setCategoryId(event.getCategory().getCategoryId());
+        response.setCategoryName(event.getCategory().getCategoryName());
         response.setOrganizerId(event.getOrganizer().getUserId());
         response.setCreatedAt(event.getCreatedAt());
 
         return response;
     }
+
 }

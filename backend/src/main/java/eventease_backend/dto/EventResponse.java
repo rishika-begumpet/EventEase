@@ -21,6 +21,8 @@ public class EventResponse {
     private String status;
     private Long organizerId;
     private LocalDateTime createdAt;
+    private Long categoryId;
+    private String categoryName;
 
     public Long getEventId() {
         return eventId;
@@ -132,5 +134,21 @@ public class EventResponse {
 
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
+    }
+
+    public Long getCategoryId() {
+        return categoryId;
+    }
+
+    public void setCategoryId(Long categoryId) {
+        this.categoryId = categoryId;
+    }
+
+    public String getCategoryName() {
+        return categoryName;
+    }
+
+    public void setCategoryName(String categoryName) {
+        this.categoryName = categoryName;
     }
 }

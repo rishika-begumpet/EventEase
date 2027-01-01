@@ -63,6 +63,9 @@ import jakarta.servlet.DispatcherType;
                             .requestMatchers(HttpMethod.GET, "/api/users").hasRole("ADMIN")
                             .requestMatchers(HttpMethod.POST, "/api/events").hasAnyRole("ORGANIZER", "ADMIN")
                             .requestMatchers(HttpMethod.GET, "/api/events/my-events").hasAnyRole("ORGANIZER", "ADMIN")
+                            .requestMatchers(HttpMethod.GET, "/api/events/published").permitAll()
+                            .requestMatchers(HttpMethod.POST, "/api/events/*/publish")
+                            .hasAnyRole("ORGANIZER", "ADMIN")
                             .anyRequest().authenticated()
                     );
 

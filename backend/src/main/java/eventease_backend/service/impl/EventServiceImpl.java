@@ -11,18 +11,23 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Optional;
+import eventease_backend.entity.EventCategory;
+import eventease_backend.repository.EventCategoryRepository;
+
 
 @Service
 public class EventServiceImpl implements EventService {
 
     private final EventRepository eventRepository;
     private final UserRepository userRepository;
+    private final EventCategoryRepository eventCategoryRepository;
 
     public EventServiceImpl(
             EventRepository eventRepository,
-            UserRepository userRepository) {
+            UserRepository userRepository, EventCategoryRepository eventCategoryRepository) {
         this.eventRepository = eventRepository;
         this.userRepository = userRepository;
+        this.eventCategoryRepository = eventCategoryRepository;
     }
 
     @Override
@@ -30,6 +35,12 @@ public class EventServiceImpl implements EventService {
 
         User organizer = userRepository.findByEmail(organizerEmail)
                 .orElseThrow(() -> new RuntimeException("Organizer not found"));
+        EventCategory category = eventCategoryRepository.findById(request.getCategoryId())
+                .orElseThrow(() -> new RuntimeException("Event category not found"));
+
+        if (!Boolean.TRUE.equals(category.getIsActive())) {
+            throw new RuntimeException("Selected event category is inactive");
+        }
 
         Event event = new Event();
 
@@ -45,7 +56,9 @@ public class EventServiceImpl implements EventService {
         event.setTicketPrice(request.getTicketPrice());
 
         event.setStatus("DRAFT");
+        event.setBookingMode("QUANTITY");
         event.setOrganizer(organizer);
+        event.setCategory(category);
 
         return eventRepository.save(event);
     }
@@ -94,5 +107,37 @@ public class EventServiceImpl implements EventService {
     @Override
     public void deleteEvent(Long eventId) {
         eventRepository.deleteById(eventId);
+    }
+    @Override
+    public List<Event> getPublishedEvents() {
+        return eventRepository.findByStatusOrderByEventDateAsc("PUBLISHED");
+    }
+
+    @Override
+    public Event publishEvent(Long eventId, String organizerEmail) {
+
+        Event event = eventRepository.findById(eventId)
+                .orElseThrow(() -> new RuntimeException("Event not found"));
+
+        if (!event.getOrganizer().getEmail().equals(organizerEmail)) {
+            throw new RuntimeException("You are not authorized to publish this event");
+        }
+
+        if (!"DRAFT".equals(event.getStatus())) {
+            throw new RuntimeException("Only draft events can be published");
+        }
+
+        if (!event.getEventDate().isAfter(java.time.LocalDate.now())) {
+            throw new RuntimeException("Event date must be in the future");
+        }
+
+        if (event.getEndTime().isBefore(event.getStartTime())
+                || event.getEndTime().equals(event.getStartTime())) {
+            throw new RuntimeException("End time must be after start time");
+        }
+
+        event.setStatus("PUBLISHED");
+
+        return eventRepository.save(event);
     }
 }

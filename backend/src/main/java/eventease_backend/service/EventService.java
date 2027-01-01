@@ -21,4 +21,6 @@ public interface EventService {
     Event createEvent(EventRequest request, String organizerEmail);
 
     List<Event> getEventsByOrganizer(String organizerEmail);
+    List<Event> getPublishedEvents();
+    Event publishEvent(Long eventId, String organizerEmail);
 }

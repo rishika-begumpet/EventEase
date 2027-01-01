@@ -39,6 +39,9 @@ public class EventRequest {
     @DecimalMin("0.00")
     private BigDecimal ticketPrice;
 
+    @NotNull
+    private Long categoryId;
+
     public String getTitle() {
         return title;
     }
@@ -109,5 +112,12 @@ public class EventRequest {
 
     public void setTicketPrice(BigDecimal ticketPrice) {
         this.ticketPrice = ticketPrice;
+    }
+    public Long getCategoryId() {
+        return categoryId;
+    }
+
+    public void setCategoryId(Long categoryId) {
+        this.categoryId = categoryId;
     }
 }
