@@ -3,6 +3,7 @@ package eventease_backend.service.impl;
 import eventease_backend.entity.User;
 import eventease_backend.repository.UserRepository;
 import eventease_backend.service.UserService;
+import eventease_backend.dto.ProfileUpdateRequest;
 
 import org.springframework.security.crypto.password.PasswordEncoder;
 
@@ -39,6 +40,21 @@ import java.util.Optional;
         @Override
         public Optional<User> getUserById(Long userId) {
             return userRepository.findById(userId);
+        }
+        @Override
+        public Optional<User> getUserByEmail(String email) {
+            return userRepository.findByEmail(email);
+        }
+        @Override
+        public User updateMyProfile(String email, ProfileUpdateRequest request) {
+
+            User existingUser = userRepository.findByEmail(email)
+                    .orElseThrow(() -> new RuntimeException("User not found"));
+
+            existingUser.setFullName(request.getFullName());
+            existingUser.setPhoneNumber(request.getPhoneNumber());
+
+            return userRepository.save(existingUser);
         }
 
         @Override
